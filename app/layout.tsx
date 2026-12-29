@@ -8,7 +8,7 @@ const baloo = Baloo_2({ subsets: ["latin"], variable: "--font-baloo" });
 export const metadata: Metadata = {
   title: "Baby Blessings",
   // Neutral on purpose: link previews must not spoil the surprise.
-  description: "Answer 12 playful questions and send your blessings to our family.",
+  description: "Answer 15 playful questions and send your blessings to our family.",
 };
 
 export const viewport: Viewport = { viewportFit: "cover", themeColor: "#fffdf8" };

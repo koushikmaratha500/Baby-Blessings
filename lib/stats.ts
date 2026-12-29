@@ -13,7 +13,7 @@ export type OptionTally = { label: string; votes: number; share: number; top: bo
 /** Votes per option for every question. Matches on the letter so edits to wording in the sheet still count. */
 export function tally(responses: GuestResponse[]): { text: string; options: OptionTally[] }[] {
   return QUESTIONS.map((q, qi) => {
-    const votes = LETTERS.map((l) => responses.filter((r) => r.answers[qi]?.startsWith(`${l}.`)).length);
+    const votes = q.options.map((_, oi) => responses.filter((r) => r.answers[qi]?.startsWith(`${LETTERS[oi]}.`)).length);
     const total = votes.reduce((a, b) => a + b, 0);
     const max = Math.max(...votes);
     return {

@@ -8,7 +8,7 @@ import BearScene from "./BearScene";
 import { Clouds, Confetti, Floaters } from "./Decor";
 import MusicToggle from "./MusicToggle";
 
-// Steps: 0 welcome, 1 name, 2-13 questions, 14 review, 15 thank you, 16 announcement.
+// Steps: 0 welcome, 1 name, then one per question, then review, thank you and announcement.
 const NAME = 1;
 const FIRST = 2;
 const REVIEW = FIRST + QUESTIONS.length;
@@ -146,11 +146,13 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
 
   const q = step - FIRST;
   const inQuestion = q >= 0 && q < QUESTIONS.length;
+  // Eight options need the room: a smaller bear and tighter cards.
+  const longList = inQuestion && QUESTIONS[q].options.length > 4;
   const answered = draft.answers.filter((a) => a !== null).length;
   const party = step === 0 || step >= THANKS;
   const tint = inQuestion ? TINTS[q % 4] : step === 0 ? "bg-butter" : step === NAME ? "bg-peach" : step === REVIEW ? "bg-sage" : "bg-lavender";
   const sceneHeight =
-    step === 0 ? "h-[42svh]" : step >= THANKS ? "h-[38svh]" : step === NAME ? "h-[26svh]" : "h-[21svh]";
+    step === 0 ? "h-[42svh]" : step >= THANKS ? "h-[38svh]" : step === NAME ? "h-[26svh]" : longList ? "h-[13svh]" : "h-[21svh]";
 
   let screen: React.ReactNode;
   if (step === 0) {
@@ -164,7 +166,7 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
         </p>
         <p className="mx-auto mt-3 max-w-sm text-lg lg:mx-0">
           {surprise
-            ? "Answer 12 playful questions and leave your blessings for our family. A surprise is waiting at the end!"
+            ? `Answer ${QUESTIONS.length} playful questions and leave your blessings for our family. A surprise is waiting at the end!`
             : "A little bundle of joy is on the way. Let's shower Baby No. 2 with some love, laughter and beautiful wishes!"}
         </p>
         <button type="button" onClick={() => go(NAME)} className="btn-main mt-6 w-full max-w-sm">
@@ -237,12 +239,17 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
           <h1 ref={heading} tabIndex={-1} className="text-center text-[1.6rem] lg:text-left lg:text-4xl">
             {QUESTIONS[q].text.replace("No. 2", "No.\u00a02")}
           </h1>
+          {longList && (
+            <span className="mt-1 block text-center text-soft lg:text-left">
+              Scroll to see all {QUESTIONS[q].options.length} choices
+            </span>
+          )}
         </legend>
-        <div className="space-y-3">
+        <div className={longList ? "space-y-2" : "space-y-3"}>
           {QUESTIONS[q].options.map((option, i) => (
             <label
               key={option}
-              className="group flex min-h-15 cursor-pointer items-center gap-3 rounded-[1.75rem] bg-white py-2.5 pr-5 pl-4 text-lg leading-snug font-semibold shadow-[0_2px_0_rgb(55_65_81/.08)] transition-colors has-checked:bg-leaf has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-leaf"
+              className={`${longList ? "min-h-13 py-1.5 text-base" : "min-h-15 py-2.5 text-lg"} group flex cursor-pointer items-center gap-3 rounded-[1.75rem] bg-white pr-5 pl-4 leading-snug font-semibold shadow-[0_2px_0_rgb(55_65_81/.08)] transition-colors has-checked:bg-leaf has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-leaf`}
             >
               <input
                 type="radio"
@@ -406,7 +413,7 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
               </AnimatePresence>
 
               {(inQuestion || step === REVIEW) && (
-                <div className="sticky bottom-0 z-10 -mx-5 mt-auto bg-white/75 px-5 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:mx-0 lg:mt-4 lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+                <div className="sticky bottom-0 z-10 -mx-5 mt-auto bg-white/75 px-5 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:rounded-t-3xl">
                   {inQuestion && editing && (
                     <button
                       type="button"

@@ -25,9 +25,9 @@ export function parseSubmission(body: unknown): Submission | { error: string } {
   if (
     !Array.isArray(picks) ||
     picks.length !== QUESTIONS.length ||
-    !picks.every((p) => Number.isInteger(p) && p >= 0 && p <= 3)
+    !picks.every((p, q) => Number.isInteger(p) && p >= 0 && p < QUESTIONS[q].options.length)
   )
-    return { error: "Please answer all 12 questions." };
+    return { error: `Please answer all ${QUESTIONS.length} questions.` };
   return {
     id: b.id.toLowerCase(),
     name,

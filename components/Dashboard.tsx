@@ -251,7 +251,7 @@ export default function Dashboard({ siteUrl }: { siteUrl: string }) {
                           <p className="text-soft">
                             {i + 1}. {q.text}
                           </p>
-                          <p className="font-bold">{r.answers[i]}</p>
+                          <p className="font-bold">{r.answers[i] || "Not answered"}</p>
                         </li>
                       ))}
                     </ol>

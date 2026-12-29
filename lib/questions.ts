@@ -1,6 +1,6 @@
-export type Question = { text: string; options: [string, string, string, string] };
+export type Question = { text: string; options: string[] };
 
-export const LETTERS = ["A", "B", "C", "D"] as const;
+export const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"] as const;
 export const RELATIONSHIPS = ["Family", "Friend", "Colleague", "Other"] as const;
 
 export const QUESTIONS: Question[] = [
@@ -87,6 +87,32 @@ export const QUESTIONS: Question[] = [
       "Partners in crime",
       "Always protecting each other",
       "Friendly competitors",
+    ],
+  },
+  {
+    text: "What do you think Baby No. 2's first word will be?",
+    options: ["Mama!", "Dada!", "Papa!", "Give me food!"],
+  },
+  {
+    text: "What profession do you predict Baby No. 2 will choose?",
+    options: [
+      "Doctor – The family's future personal physician!",
+      "Engineer – Will fix everything, including family problems!",
+      "IAS / Government Officer – Rules and regulations start at home!",
+      "Pilot – Always ready to fly high!",
+      "Lawyer – Will argue and win every family debate!",
+      "Movie Actor / Actress – Born to be a superstar!",
+      "Bank Manager – Will control everyone's pocket money!",
+      "Soldier – Brave, disciplined and always protective!",
+    ],
+  },
+  {
+    text: "What kind of technology do you think Baby No. 2 will be obsessed with growing up?",
+    options: [
+      "Smartphones and gadgets",
+      "Robots and artificial intelligence",
+      "Gaming consoles and virtual reality",
+      "Space technology and rockets",
     ],
   },
   {

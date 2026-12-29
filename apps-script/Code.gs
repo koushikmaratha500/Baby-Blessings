@@ -8,7 +8,8 @@
 var SHEET_NAME = 'Responses';
 var MAX_ROWS = 5000; // Stops a runaway script from filling the spreadsheet.
 var HEADERS = ['Response ID', 'Submission Timestamp', 'Participant Name', 'Relationship'];
-for (var n = 1; n <= 12; n++) HEADERS.push('Question ' + n);
+var QUESTION_COUNT = 15;
+for (var n = 1; n <= QUESTION_COUNT; n++) HEADERS.push('Question ' + n);
 
 /** Run once from the editor. Creates the sheet and a secret, and logs the secret. */
 function setup() {
@@ -38,6 +39,8 @@ function doPost(e) {
     var secret = PropertiesService.getScriptProperties().getProperty('SECRET');
     if (!secret) return fail_('Run setup() first');
     if (!body || body.secret !== secret) return fail_('Unauthorized');
+
+    upgradeSheet_();
 
     switch (body.action) {
       case 'submit': return submit_(body);
@@ -84,9 +87,9 @@ function validate_(b) {
   if (typeof b.id !== 'string' || !/^[0-9a-f-]{36}$/.test(b.id)) return 'Invalid response ID';
   if (typeof b.name !== 'string' || !b.name.trim() || b.name.length > 80) return 'Invalid name';
   if (['', 'Family', 'Friend', 'Colleague', 'Other'].indexOf(b.relationship || '') < 0) return 'Invalid relationship';
-  if (!Array.isArray(b.answers) || b.answers.length !== 12) return 'All 12 answers are required';
+  if (!Array.isArray(b.answers) || b.answers.length !== QUESTION_COUNT) return 'All ' + QUESTION_COUNT + ' answers are required';
   var valid = b.answers.every(function (a) {
-    return typeof a === 'string' && a.length <= 120 && /^[A-D]\. \S/.test(a);
+    return typeof a === 'string' && a.length <= 120 && /^[A-H]\. \S/.test(a);
   });
   return valid ? null : 'Invalid answer';
 }
@@ -116,6 +119,29 @@ function list_() {
 /** The surprise is on until the organizer turns it off. */
 function getSurprise_() {
   return PropertiesService.getScriptProperties().getProperty('SURPRISE') !== 'false';
+}
+
+/**
+ * Moves a 12-question sheet to 15 questions without touching any answer. Three new questions sit before the
+ * old 11 and 12, so blank columns go in after Question 10 and the old answers shift right with their questions.
+ */
+function upgradeSheet_() {
+  var sheet = getSheet_();
+  if (sheet.getRange(1, HEADERS.length).getValue() === 'Question 15') return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) throw new Error('Busy, please retry');
+  try {
+    // Another request may have finished the upgrade while this one waited.
+    if (sheet.getRange(1, HEADERS.length).getValue() === 'Question 15') return;
+    if (sheet.getRange(1, 16).getValue() !== 'Question 12') {
+      throw new Error('Unexpected column headings in "' + SHEET_NAME + '". Nothing was changed.');
+    }
+    sheet.insertColumnsAfter(14, 3);
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function getSheet_() {

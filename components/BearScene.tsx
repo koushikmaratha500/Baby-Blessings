@@ -25,6 +25,9 @@ const BALLOONS: [cx: number, cy: number, r: number, color: keyof typeof COLORS][
   [202, 36, 25, "butter"],
   [48, 82, 21, "lavender"],
   [252, 86, 20, "tan"],
+  [150, 176, 19, "butter"],
+  [66, 48, 18, "peach"],
+  [236, 50, 18, "sage"],
 ];
 
 function Bear({ pacifier = false }: { pacifier?: boolean }) {

@@ -8,11 +8,39 @@ import { parseSubmission } from "../lib/validate.ts";
 import { buildWorkbook } from "../lib/workbook.ts";
 import { loadScript } from "../scripts/fake-google.mjs";
 
-const guest = (over = {}) => ({ id: randomUUID(), name: "Asha", relationship: "Family", answers: Array(12).fill(0), ...over });
+const guest = (over = {}) => ({ id: randomUUID(), name: "Asha", relationship: "Family", answers: Array(15).fill(0), ...over });
 
-test("there are 12 questions with four distinct options", () => {
-  assert.equal(QUESTIONS.length, 12);
-  for (const q of QUESTIONS) assert.equal(new Set(q.options).size, 4);
+const PROFESSION = 11;
+
+test("there are 15 questions, and the ultimate wish comes last", () => {
+  assert.equal(QUESTIONS.length, 15);
+  QUESTIONS.forEach((q, i) => assert.equal(new Set(q.options).size, i === PROFESSION ? 8 : 4));
+  assert.match(QUESTIONS[10].text, /first word/);
+  assert.match(QUESTIONS[PROFESSION].text, /profession/);
+  assert.match(QUESTIONS[12].text, /technology/);
+  assert.match(QUESTIONS[13].text, /siblings team up/);
+  assert.match(QUESTIONS[14].text, /ultimate wish/);
+});
+
+test("a 12-question sheet is upgraded once, keeping every old answer with its question", () => {
+  const old = ["old-id", new Date(), "Asha", "Family", ...Array.from({ length: 12 }, (_, i) => `A. old${i + 1}`)];
+  const headers = ["Response ID", "Submission Timestamp", "Participant Name", "Relationship", ...Array.from({ length: 12 }, (_, i) => `Question ${i + 1}`)];
+  const s = loadScript("local-secret", [headers, [...old]]);
+  s.call({ action: "submit", ...parseSubmission(guest()) });
+  const { responses } = s.call({ action: "list" });
+  assert.equal(responses.length, 2);
+  assert.deepEqual(responses[0].answers, [...old.slice(4, 14), "", "", "", "A. old11", "A. old12"]);
+  assert.deepEqual(s.rows[1].slice(0, 4), old.slice(0, 4));
+  assert.deepEqual([...s.rows[0]].slice(4), Array.from({ length: 15 }, (_, i) => `Question ${i + 1}`));
+  assert.deepEqual(tally(responses)[PROFESSION].options.map((o) => o.votes), [1, 0, 0, 0, 0, 0, 0, 0]);
+  buildWorkbook(responses);
+});
+
+test("a sheet with unfamiliar headings is left alone", () => {
+  const rows = [Array(16).fill("My notes"), Array(16).fill("x")];
+  const s = loadScript("local-secret", rows);
+  assert.equal(s.call({ action: "submit", ...parseSubmission(guest()) }).ok, false);
+  assert.deepEqual(rows, [Array(16).fill("My notes"), Array(16).fill("x")]);
 });
 
 test("bad submissions are rejected before reaching Google", () => {
@@ -24,9 +52,9 @@ test("bad submissions are rejected before reaching Google", () => {
     guest({ name: "   " }),
     guest({ name: "a".repeat(81) }),
     guest({ relationship: "Boss" }),
-    guest({ answers: Array(11).fill(0) }),
-    guest({ answers: [...Array(11).fill(0), 4] }),
-    guest({ answers: [...Array(11).fill(0), null] }),
+    guest({ answers: Array(14).fill(0) }),
+    guest({ answers: [...Array(14).fill(0), 4] }),
+    guest({ answers: [...Array(14).fill(0), null] }),
     guest({ website: "spam" }),
   ])
     assert.ok("error" in parseSubmission(bad));
@@ -34,13 +62,14 @@ test("bad submissions are rejected before reaching Google", () => {
 
 test("every question and option is accepted and stored in its own column", () => {
   const s = loadScript();
-  for (let o = 0; o < 4; o++) {
-    const res = s.call({ action: "submit", ...parseSubmission(guest({ answers: Array(12).fill(o) })) });
+  const picks = (o) => QUESTIONS.map((q) => o % q.options.length);
+  for (let o = 0; o < 8; o++) {
+    const res = s.call({ action: "submit", ...parseSubmission(guest({ answers: picks(o) })) });
     assert.equal(res.ok, true);
   }
-  assert.equal(s.rows.length, 5);
-  assert.equal(s.rows[0].length, 16);
-  for (let o = 0; o < 4; o++) for (let q = 0; q < 12; q++) assert.equal(s.rows[o + 1][4 + q], answerText(q, o));
+  assert.equal(s.rows.length, 9);
+  assert.equal(s.rows[0].length, 19);
+  for (let o = 0; o < 8; o++) picks(o).forEach((p, q) => assert.equal(s.rows[o + 1][4 + q], answerText(q, p)));
 });
 
 test("a retry with the same ID does not add a second row", () => {
@@ -59,7 +88,7 @@ test("Apps Script rejects a wrong secret, broken JSON and incomplete data", () =
   assert.equal(JSON.parse(s.post("null")).error, "Unauthorized");
   assert.equal(s.call({ action: "submit", ...sub, answers: sub.answers.slice(1) }).ok, false);
   assert.equal(s.call({ action: "submit", ...sub, name: "" }).ok, false);
-  assert.equal(s.rows.length, 0);
+  assert.equal(s.rows.length, 1); // headings only
 });
 
 test("names that look like formulas are escaped, and come back intact", () => {
@@ -78,7 +107,7 @@ test("the surprise is on by default and can be switched", () => {
 test("statistics and the Excel file match the responses", () => {
   const s = loadScript();
   for (const [name, o] of [["Asha", 0], ["asha ", 0], ["Ravi", 1]])
-    s.call({ action: "submit", ...parseSubmission(guest({ name, answers: Array(12).fill(o) })) });
+    s.call({ action: "submit", ...parseSubmission(guest({ name, answers: Array(15).fill(o) })) });
   const { responses } = s.call({ action: "list" });
   assert.equal(countParticipants(responses), 2);
   const [q1] = tally(responses);
@@ -90,10 +119,10 @@ test("statistics and the Excel file match the responses", () => {
   assert.deepEqual(wb.SheetNames, ["All Responses", "Summary", "Question Analytics"]);
   const all = XLSX.utils.sheet_to_json(wb.Sheets["All Responses"], { header: 1 });
   assert.equal(all.length, 4);
-  assert.equal(all[0].length, 16);
+  assert.equal(all[0].length, 19);
   assert.deepEqual(all[3].slice(4), responses[2].answers);
   const analytics = XLSX.utils.sheet_to_json(wb.Sheets["Question Analytics"], { header: 1 });
-  assert.equal(analytics.length, 1 + 48);
+  assert.equal(analytics.length, 1 + 64);
   assert.equal(analytics[1][2], 2);
   assert.equal(wb.Sheets["Question Analytics"].D2.w, "66.7%");
   buildWorkbook([]); // An empty event still exports.

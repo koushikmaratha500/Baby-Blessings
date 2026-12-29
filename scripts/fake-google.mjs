@@ -6,10 +6,11 @@ import vm from "node:vm";
 // Like Sheets: a leading apostrophe marks text and is not kept, and an unescaped "=" becomes a formula.
 const asCell = (x) => (typeof x !== "string" ? x : x.startsWith("=") ? "#FORMULA" : x.replace(/^'/, ""));
 
-export function loadScript(secret = "local-secret") {
-  const rows = [];
+export function loadScript(secret = "local-secret", initialRows = []) {
+  const rows = initialRows;
   const props = new Map([["SECRET", secret]]);
-  const range = (r, c, h, w) => ({
+  const range = (r, c, h = 1, w = 1) => ({
+    getValue: () => rows[r - 1]?.[c - 1] ?? "",
     getValues: () => Array.from({ length: h }, (_, i) => Array.from({ length: w }, (_, j) => rows[r - 1 + i]?.[c - 1 + j] ?? "")),
       setValues(values) {
       values.forEach((v, i) => (rows[r - 1 + i] = v.map(asCell)));
@@ -18,8 +19,10 @@ export function loadScript(secret = "local-secret") {
     setFontWeight() { return this; },
     setNumberFormat() { return this; },
   });
-  const sheet = { getLastRow: () => rows.length, getRange: range, setFrozenRows() {} };
-  let created = false;
+  const sheet = { getLastRow: () => rows.length, getRange: range, setFrozenRows() {},
+    insertColumnsAfter: (after, n) => rows.forEach((row) => row.splice(after, 0, ...Array(n).fill(""))),
+  };
+  let created = initialRows.length > 0;
   const book = {
     getId: () => "fake",
     getSheetByName: () => (created ? sheet : null),

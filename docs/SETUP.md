@@ -9,7 +9,7 @@
 5. Google asks for permission. It may warn that the app isn't verified, because you wrote it yourself. Choose **Advanced**, then continue to your project.
 6. Copy the value after `APPS_SCRIPT_SECRET =` in the execution log. Keep it private.
 
-A sheet named "Responses" now has 16 column headings. Keep the columns in this order. Check **File > Settings** for the time zone used to display times.
+A sheet named "Responses" now has 19 column headings. Keep the columns in this order. Check **File > Settings** for the time zone used to display times.
 
 ## 2. Deploy the Apps Script
 
@@ -21,6 +21,15 @@ A sheet named "Responses" now has 16 column headings. Keep the columns in this o
 "Anyone" lets your website reach the script without a Google sign-in. The script refuses every request that lacks your secret, and the spreadsheet itself stays private.
 
 After any later change to `Code.gs`, use **Deploy > Manage deployments > Edit > New version**. This keeps the same URL.
+
+### Moving from 12 to 15 questions
+
+Skip this if you set up the sheet with the current `Code.gs`.
+
+1. Make a copy of the spreadsheet as a backup (**File > Make a copy**).
+2. Replace the code in Apps Script with the current `Code.gs`, save, and publish a **New version** as above. You don't need to run `setup` again.
+3. Redeploy the website straight after. Until both are updated, submissions show "try again" and nothing is saved.
+4. Open `/admin`. This first request adds three blank columns after Question 10 and renumbers the headings. Earlier answers stay with their questions, and earlier guests show "Not answered" for the three new ones.
 
 ## 3. Put the website on Vercel
 

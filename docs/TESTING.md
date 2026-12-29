@@ -1,6 +1,6 @@
 # Testing checklist
 
-`npm test` covers the 12 questions and 48 options, validation, duplicate protection, statistics and the Excel contents. Do the checks below on the live website.
+`npm test` covers the 15 questions and 64 options, validation, duplicate protection, statistics and the Excel contents. Do the checks below on the live website.
 
 ## Guest quiz, on one Android phone (Chrome) and one iPhone (Safari)
 
@@ -9,8 +9,9 @@
 - [ ] Each question needs an answer before Next works.
 - [ ] Previous, and the phone's Back button, keep earlier answers.
 - [ ] Reloading halfway returns to the same question.
+- [ ] All eight professions in question 12 can be reached and selected.
 - [ ] Editing an answer on the review screen returns to the review screen.
-- [ ] Submitting adds one row with 16 filled columns to the Google Sheet. Relationship may be blank.
+- [ ] Submitting adds one row with 19 filled columns to the Google Sheet. Relationship may be blank.
 - [ ] In airplane mode, submitting shows an error and keeps the answers. Turning it off and trying again adds one row.
 - [ ] Two phones submitting together add two rows.
 - [ ] With the surprise on, the announcement opens after submitting. Music plays only after tapping Play music.

@@ -2,7 +2,7 @@ import * as XLSX from "xlsx";
 import { LETTERS, QUESTIONS } from "./questions.ts";
 import { countParticipants, formatTime, tally, type GuestResponse } from "./stats.ts";
 
-type Cell = string | number;
+type Cell = string | number | null;
 
 function sheet(rows: Cell[][], widths: number[], percentColumn?: number, headerRow = 0) {
   const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -45,7 +45,7 @@ export function buildWorkbook(responses: GuestResponse[]) {
     "All Responses",
   );
 
-  // One row per question, with a count and a percentage column for each option.
+  // One row per question, with a count and a percentage column for each option. Options a question lacks stay blank.
   const summary: Cell[][] = [
     ["Total participants", countParticipants(responses)],
     ["Total submissions", responses.length],
@@ -53,13 +53,16 @@ export function buildWorkbook(responses: GuestResponse[]) {
     ["Question", ...LETTERS.flatMap((l) => [`${l} votes`, `${l} %`]), "Most popular answer"],
     ...stats.map((q, i) => [
       `${i + 1}. ${q.text}`,
-      ...q.options.flatMap((o) => [o.votes, o.share]),
+      ...LETTERS.flatMap((_, oi) => [q.options[oi]?.votes ?? null, q.options[oi]?.share ?? null]),
       q.options.filter((o) => o.top).map((o) => o.label).join(" / "),
     ]),
   ];
-  const summarySheet = sheet(summary, [54, 9, 9, 9, 9, 9, 9, 9, 9, 48], undefined, 3);
+  const summarySheet = sheet(summary, [54, ...LETTERS.flatMap(() => [9, 9]), 48], undefined, 3);
   for (let r = 4; r < summary.length; r++)
-    for (const c of [2, 4, 6, 8]) summarySheet[XLSX.utils.encode_cell({ r, c })].z = "0.0%";
+    LETTERS.forEach((_, oi) => {
+      const cell = summarySheet[XLSX.utils.encode_cell({ r, c: 2 + oi * 2 })];
+      if (cell) cell.z = "0.0%";
+    });
   XLSX.utils.book_append_sheet(wb, summarySheet, "Summary");
 
   XLSX.utils.book_append_sheet(
