@@ -1,6 +1,6 @@
 export type Question = { text: string; options: string[] };
 
-export const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"] as const;
+export const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"] as const;
 export const RELATIONSHIPS = ["Family", "Friend", "Colleague", "Other"] as const;
 
 export const QUESTIONS: Question[] = [
@@ -11,6 +11,7 @@ export const QUESTIONS: Question[] = [
       "Kind-hearted and caring",
       "Intelligent and super curious",
       "Calm, peaceful and well-behaved",
+      "Full of energy and adventurous",
     ],
   },
   {
@@ -18,8 +19,10 @@ export const QUESTIONS: Question[] = [
     options: [
       "A little mischievous troublemaker",
       "Master of innocent-looking expressions",
-      "Always playing pranks on everyone",
       "Expert at escaping bedtime",
+      "A little chatterbox who never stops talking",
+      "A little explorer who loves to discover new things",
+      "A little fashionista who loves dressing up",
     ],
   },
   {
@@ -29,6 +32,9 @@ export const QUESTIONS: Question[] = [
       "Become a little genius",
       "Become a professional food lover",
       "Master the art of convincing parents",
+      "Become a little entertainer",
+      "Become a little artist",
+      "Become a little athlete",
     ],
   },
   {
@@ -38,6 +44,7 @@ export const QUESTIONS: Question[] = [
       "Smart and clever",
       "Loving and compassionate",
       "Confident and independent",
+      "Creative and imaginative",
     ],
   },
   {
@@ -47,11 +54,12 @@ export const QUESTIONS: Question[] = [
       "Dad – Goodbye peaceful weekends!",
       "Elder sibling – Competition begins!",
       "Grandparents – Their new full-time boss!",
+      "Uncle and Aunties – Their new favorite playmates!",
     ],
   },
   {
     text: "Who will spoil Baby No. 2 the most?",
-    options: ["Mom", "Dad", "Grandparents", "Mama, Mami, Uncle and Aunties!"],
+    options: ["Mom", "Dad", "Mama", "Atha", "Thatha", "Ammamma", "Nanamma", "Sahasra"],
   },
   {
     text: "What will Baby No. 2 demand the most?",
@@ -69,6 +77,7 @@ export const QUESTIONS: Question[] = [
       "Speaking nonstop",
       "Becoming the family entertainer",
       "Controlling the entire household",
+      "Winning everyone's hearts with cuteness"
     ],
   },
   {
@@ -78,6 +87,7 @@ export const QUESTIONS: Question[] = [
       "Sleep peacefully throughout the night",
       "Make parents agree to everything",
       "Turn every crying moment into laughter",
+      "Become the family's personal superhero",
     ],
   },
   {
@@ -87,11 +97,12 @@ export const QUESTIONS: Question[] = [
       "Partners in crime",
       "Always protecting each other",
       "Friendly competitors",
+      "Professional Wrestlers – Wrestling matches every weekend!",
     ],
   },
   {
     text: "What do you think Baby No. 2's first word will be?",
-    options: ["Mama!", "Dada!", "Papa!", "Give me food!"],
+    options: ["Amma!", "Nanna!", "Papa!", "Mama!", "Atha!", "Thatha", "Ammamma", "Nanamma", "Give me food!"],
   },
   {
     text: "What profession do you predict Baby No. 2 will choose?",
