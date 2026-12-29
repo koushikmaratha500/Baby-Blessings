@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import * as XLSX from "xlsx";
-import { QUESTIONS, answerText } from "../lib/questions.ts";
+import { LETTERS, QUESTIONS, answerText } from "../lib/questions.ts";
 import { countParticipants, tally } from "../lib/stats.ts";
 import { parseSubmission } from "../lib/validate.ts";
 import { buildWorkbook } from "../lib/workbook.ts";
@@ -14,7 +14,10 @@ const PROFESSION = 11;
 
 test("there are 15 questions, and the ultimate wish comes last", () => {
   assert.equal(QUESTIONS.length, 15);
-  QUESTIONS.forEach((q, i) => assert.equal(new Set(q.options).size, i === PROFESSION ? 8 : 4));
+  for (const q of QUESTIONS) {
+    assert.equal(new Set(q.options).size, q.options.length);
+    assert.ok(q.options.length >= 2 && q.options.length <= LETTERS.length);
+  }
   assert.match(QUESTIONS[10].text, /first word/);
   assert.match(QUESTIONS[PROFESSION].text, /profession/);
   assert.match(QUESTIONS[12].text, /technology/);
@@ -63,13 +66,14 @@ test("bad submissions are rejected before reaching Google", () => {
 test("every question and option is accepted and stored in its own column", () => {
   const s = loadScript();
   const picks = (o) => QUESTIONS.map((q) => o % q.options.length);
-  for (let o = 0; o < 8; o++) {
+  const most = Math.max(...QUESTIONS.map((q) => q.options.length));
+  for (let o = 0; o < most; o++) {
     const res = s.call({ action: "submit", ...parseSubmission(guest({ answers: picks(o) })) });
     assert.equal(res.ok, true);
   }
-  assert.equal(s.rows.length, 9);
+  assert.equal(s.rows.length, most + 1);
   assert.equal(s.rows[0].length, 19);
-  for (let o = 0; o < 8; o++) picks(o).forEach((p, q) => assert.equal(s.rows[o + 1][4 + q], answerText(q, p)));
+  for (let o = 0; o < most; o++) picks(o).forEach((p, q) => assert.equal(s.rows[o + 1][4 + q], answerText(q, p)));
 });
 
 test("a retry with the same ID does not add a second row", () => {
@@ -111,8 +115,8 @@ test("statistics and the Excel file match the responses", () => {
   const { responses } = s.call({ action: "list" });
   assert.equal(countParticipants(responses), 2);
   const [q1] = tally(responses);
-  assert.deepEqual(q1.options.map((o) => o.votes), [2, 1, 0, 0]);
-  assert.deepEqual(q1.options.map((o) => o.top), [true, false, false, false]);
+  assert.deepEqual(q1.options.slice(0, 3).map((o) => o.votes), [2, 1, 0]);
+  assert.deepEqual(q1.options.slice(0, 3).map((o) => o.top), [true, false, false]);
   assert.ok(tally([]).every((q) => q.options.every((o) => o.share === 0 && !o.top)));
 
   const wb = XLSX.read(XLSX.write(buildWorkbook(responses), { type: "buffer", bookType: "xlsx" }));
@@ -122,7 +126,7 @@ test("statistics and the Excel file match the responses", () => {
   assert.equal(all[0].length, 19);
   assert.deepEqual(all[3].slice(4), responses[2].answers);
   const analytics = XLSX.utils.sheet_to_json(wb.Sheets["Question Analytics"], { header: 1 });
-  assert.equal(analytics.length, 1 + 64);
+  assert.equal(analytics.length, 1 + QUESTIONS.flatMap((q) => q.options).length);
   assert.equal(analytics[1][2], 2);
   assert.equal(wb.Sheets["Question Analytics"].D2.w, "66.7%");
   buildWorkbook([]); // An empty event still exports.

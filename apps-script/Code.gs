@@ -89,7 +89,7 @@ function validate_(b) {
   if (['', 'Family', 'Friend', 'Colleague', 'Other'].indexOf(b.relationship || '') < 0) return 'Invalid relationship';
   if (!Array.isArray(b.answers) || b.answers.length !== QUESTION_COUNT) return 'All ' + QUESTION_COUNT + ' answers are required';
   var valid = b.answers.every(function (a) {
-    return typeof a === 'string' && a.length <= 120 && /^[A-H]\. \S/.test(a);
+    return typeof a === 'string' && a.length <= 120 && /^[A-Z]\. \S/.test(a);
   });
   return valid ? null : 'Invalid answer';
 }
