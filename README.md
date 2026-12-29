@@ -1,6 +1,8 @@
 # Baby Blessings
 
-A phone-first quiz for a family celebration. Guests scan a QR code, answer 15 questions and send their blessings. Answers go to a Google Sheet that the organizer owns. There is no database.
+Made by Koushik and Pavani, with Sahasra, to welcome Baby No. 2.
+
+A phone-first quiz for our family celebration. Guests scan a QR code, answer 15 questions and send their blessings. Answers go to a Google Sheet that the organizer owns. There is no database.
 
 - `/` is the guest quiz.
 - `/admin` is the organizer dashboard: statistics, guest list, Excel export, QR code and the surprise switch.
@@ -42,6 +44,7 @@ The Apps Script URL and secret stay on the server and never reach a browser.
 | Path | Purpose |
 |---|---|
 | `lib/questions.ts` | The 15 questions and their options |
+| `lib/family.ts` | The family names shown across the app |
 | `components/Quiz.tsx` | The whole guest flow |
 | `components/BearScene.tsx` | The bear, with one balloon per answer |
 | `components/Dashboard.tsx` | Admin dashboard |

@@ -4,6 +4,7 @@ import { Download, Printer } from "lucide-react";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { FAMILY } from "@/lib/family";
 import { QUESTIONS } from "@/lib/questions";
 import BearScene from "./BearScene";
 
@@ -50,6 +51,7 @@ export default function QrPanel({ siteUrl }: { siteUrl: string }) {
                 <BearScene balloons={QUESTIONS.length} />
               </div>
               <p className="font-display text-[46pt] leading-none font-extrabold">Baby Blessings</p>
+              <p className="font-display text-[20pt] leading-none font-semibold">for {FAMILY}</p>
               <img src={png} alt="" className="size-[100mm] rounded-[6mm] border-[1.5mm] border-[#8fae8c]" />
               <p className="max-w-[170mm] font-display text-[25pt] leading-tight font-bold text-leaf">
                 Scan to Send Your Baby Blessings!

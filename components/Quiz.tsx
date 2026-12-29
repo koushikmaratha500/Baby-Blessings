@@ -3,6 +3,7 @@
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Gift, Heart, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { FAMILY } from "@/lib/family";
 import { LETTERS, QUESTIONS, RELATIONSHIPS } from "@/lib/questions";
 import BearScene from "./BearScene";
 import { Clouds, Confetti, Floaters } from "./Decor";
@@ -146,8 +147,8 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
 
   const q = step - FIRST;
   const inQuestion = q >= 0 && q < QUESTIONS.length;
-  // Eight options need the room: a smaller bear and tighter cards.
-  const longList = inQuestion && QUESTIONS[q].options.length > 4;
+  // Long lists need the room: a smaller bear and tighter cards.
+  const longList = inQuestion && QUESTIONS[q].options.length > 6;
   const answered = draft.answers.filter((a) => a !== null).length;
   const party = step === 0 || step >= THANKS;
   const tint = inQuestion ? TINTS[q % 4] : step === 0 ? "bg-butter" : step === NAME ? "bg-peach" : step === REVIEW ? "bg-sage" : "bg-lavender";
@@ -166,9 +167,10 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
         </p>
         <p className="mx-auto mt-3 max-w-sm text-lg lg:mx-0">
           {surprise
-            ? `Answer ${QUESTIONS.length} playful questions and leave your blessings for our family. A surprise is waiting at the end!`
+            ? `Answer ${QUESTIONS.length} playful questions and leave your blessings for ${FAMILY}. A surprise is waiting at the end!`
             : "A little bundle of joy is on the way. Let's shower Baby No. 2 with some love, laughter and beautiful wishes!"}
         </p>
+        {!surprise && <p className="mt-2 text-lg font-bold">With love, {FAMILY}</p>}
         <button type="button" onClick={() => go(NAME)} className="btn-main mt-6 w-full max-w-sm">
           Send Your Blessings ❤️
         </button>
@@ -190,6 +192,9 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
         <h1 ref={heading} tabIndex={-1} className="text-center text-3xl lg:text-left">
           Who are these blessings from?
         </h1>
+        <p className="-mt-3 text-center text-lg text-balance lg:text-left">
+          Sahasra&apos;s teddy is ready to fly. Every answer adds a balloon!
+        </p>
         <div>
           <label htmlFor="name" className="mb-1.5 block font-bold">
             Your full name
@@ -215,7 +220,7 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
         </div>
         <div>
           <label htmlFor="relationship" className="mb-1.5 block font-bold">
-            How do you know the family? <span className="font-normal text-soft">(optional)</span>
+            How do you know Koushik and Pavani? <span className="font-normal text-soft">(optional)</span>
           </label>
           <select
             id="relationship"
@@ -276,7 +281,7 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
         <h1 ref={heading} tabIndex={-1} className="text-center text-3xl lg:text-left">
           All set, {draft.name.trim().split(/\s+/)[0]}?
         </h1>
-        <p className="mt-1 text-center text-lg text-balance lg:text-left">Take one last look before your balloons fly.</p>
+        <p className="mt-1 text-center text-lg text-balance lg:text-left">Take one last look before Sahasra's teddy takes off.</p>
         <dl className="mt-5 divide-y divide-ink/10 rounded-3xl bg-white px-4 py-1">
           {[
             { label: "From", value: draft.name.trim() + (draft.relationship ? ` (${draft.relationship})` : ""), to: NAME },
@@ -315,7 +320,7 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
           Your Blessings Have Been Sent! ❤️
         </h1>
         <p className="mt-3 text-lg">
-          Thank you for filling Baby No. 2&apos;s world with love, happiness and beautiful wishes.
+          Thank you, {draft.name.trim().split(/\s+/)[0]}, for filling Baby No. 2&apos;s world with love, happiness and beautiful wishes.
         </p>
         {announce ? (
           <button type="button" onClick={() => go(REVEAL)} className="btn-main mt-6 w-full max-w-sm">
@@ -326,6 +331,7 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
             Double the Love. Double the Trouble. Double the Happiness!
           </p>
         )}
+        <p className="mt-4 text-lg font-bold">With love, {FAMILY}</p>
         <button type="button" onClick={restart} className="mt-3 min-h-11 px-3 font-bold text-leaf underline underline-offset-4">
           Send blessings from someone else
         </button>
@@ -347,7 +353,10 @@ export default function Quiz({ surprise }: { surprise: boolean }) {
           <p className="mt-4 text-lg">
             Our family is growing. Double the happiness, double the laughter and double the beautiful memories!
           </p>
-          <p className="mt-3 text-lg font-bold">Thank you for being part of our special journey.</p>
+          <p className="mt-3 text-lg">And Sahasra is getting a promotion: elder sibling!</p>
+          <p className="mt-3 text-lg">Thank you for being part of our special journey.</p>
+          <p className="mt-4 text-soft">With love,</p>
+          <p className="font-display text-2xl leading-tight font-bold text-leaf">{FAMILY}</p>
           <div className="mt-5">
             <MusicToggle />
           </div>

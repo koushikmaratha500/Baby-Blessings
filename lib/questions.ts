@@ -50,16 +50,16 @@ export const QUESTIONS: Question[] = [
   {
     text: "Who do you think Baby No. 2 will trouble the most?",
     options: [
-      "Mom – No personal time anymore!",
-      "Dad – Goodbye peaceful weekends!",
-      "Elder sibling – Competition begins!",
+      "Pavani – No personal time anymore!",
+      "Koushik – Goodbye peaceful weekends!",
+      "Sahasra – Competition begins!",
       "Grandparents – Their new full-time boss!",
       "Uncle and Aunties – Their new favorite playmates!",
     ],
   },
   {
     text: "Who will spoil Baby No. 2 the most?",
-    options: ["Mom", "Dad", "Mama", "Atha", "Thatha", "Ammamma", "Nanamma", "Sahasra"],
+    options: ["Pavani", "Koushik", "Mama", "Atha", "Thatha", "Ammamma", "Nanamma", "Sahasra"],
   },
   {
     text: "What will Baby No. 2 demand the most?",
@@ -91,7 +91,7 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    text: "What kind of sibling relationship do you wish for?",
+    text: "What kind of sibling relationship do you wish for Sahasra and Baby No. 2?",
     options: [
       "Best friends forever",
       "Partners in crime",
@@ -127,7 +127,7 @@ export const QUESTIONS: Question[] = [
     ],
   },
   {
-    text: "What will happen when both siblings team up?",
+    text: "What will happen when Sahasra and Baby No. 2 team up?",
     options: [
       "Parents will surrender!",
       "The house will become a playground",

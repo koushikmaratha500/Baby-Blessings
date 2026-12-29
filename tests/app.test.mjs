@@ -21,7 +21,7 @@ test("there are 15 questions, and the ultimate wish comes last", () => {
   assert.match(QUESTIONS[10].text, /first word/);
   assert.match(QUESTIONS[PROFESSION].text, /profession/);
   assert.match(QUESTIONS[12].text, /technology/);
-  assert.match(QUESTIONS[13].text, /siblings team up/);
+  assert.match(QUESTIONS[13].text, /team up/);
   assert.match(QUESTIONS[14].text, /ultimate wish/);
 });
 

@@ -147,6 +147,10 @@ export default function BearScene({ balloons, baby = false }: { balloons: number
           }),
         )}
       </g>
+      <rect x="110" y="313" width="80" height="25" rx="8" fill="#fffaf0" stroke="#8aa483" strokeWidth="2" />
+      <text x="150" y="331" textAnchor="middle" fontSize={baby ? 14 : 16} fontWeight="700" fill="#4a6b55" className="font-display">
+        {baby ? "Sahasra +1" : "Sahasra"}
+      </text>
       <rect x="92" y="290" width="116" height="14" rx="7" fill="#8fae8c" />
       <circle cx="120" cy="291" r="8" fill="#d3a677" />
       <circle cx="150" cy="291" r={baby ? 8 : 0} fill="#d3a677" />

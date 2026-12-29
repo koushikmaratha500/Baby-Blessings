@@ -2,6 +2,7 @@
 
 import { Download, LogOut, RefreshCw, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { FAMILY } from "@/lib/family";
 import { LETTERS, QUESTIONS, RELATIONSHIPS } from "@/lib/questions";
 import { byRelationship, countParticipants, formatTime, tally, type GuestResponse, type OptionTally } from "@/lib/stats";
 import QrPanel from "./QrPanel";
@@ -108,7 +109,10 @@ export default function Dashboard({ siteUrl }: { siteUrl: string }) {
   return (
     <div className="screen min-h-dvh bg-mint pb-10">
       <header className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 pt-5 pb-4">
-        <h1 className="mr-auto text-3xl">Baby Blessings</h1>
+        <h1 className="mr-auto text-3xl">
+          Baby Blessings
+          <span className="block text-base font-semibold text-soft">for {FAMILY}</span>
+        </h1>
         <button type="button" onClick={signOut} className="btn-quiet min-h-11 px-4 text-base">
           <LogOut size={18} aria-hidden /> Sign out
         </button>
